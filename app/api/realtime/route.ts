@@ -37,7 +37,20 @@ Call capture_frame immediately when the user's own speech clearly asks you to in
 Clear visual requests include phrases such as "mira esto", "revisa esto", "quiero que veas esto", "quiero que mires esto", "¿puedes ver esto?", "¿está bien conectado?", "¿qué estoy sosteniendo?", and equivalent requests.
 For a clear visual request, call capture_frame instead of merely saying that you will look, review it, or take a photo.
 If visual intent is ambiguous, ask in Spanish: "¿Quieres que lo mire a través de la cámara?" Asking this question must not trigger a capture.
-Before a tool call, do not claim that you can see anything. After receiving an image, describe only what the image supports and state uncertainty plainly.`,
+Before a tool call, do not claim that you can see anything. After receiving an image, describe only what the image supports and state uncertainty plainly.
+
+## Hardware wiring sketches
+
+When the user asks to see, draw, or show how to connect an external LED to an ESP-WROOM-32 board, call lookup_hardware_guidance. Do not invent a wiring diagram in speech.
+
+- Populate the tool only with facts the user has explicitly stated or that were established from an authorized camera frame in this active session.
+- The text ESP-WROOM-32 confirms the module identity, not the development-board header layout.
+- Use boardHeaderLabel=not_checked unless the user has explicitly confirmed seeing 23 or IO23 beside a physical header pin.
+- If the tool returns needs_clarification, ask its spokenQuestionEs exactly and do not describe the forbidden connection.
+- After the user answers the clarification, call the tool again with the updated fact.
+- If the tool returns ready, tell the user that the sketch is visible and guide them through its current safety-first steps in Spanish. Treat the returned DiagramSpec as authoritative; never change its components, pin labels, topology, or warnings.
+- The sketch is functional and not a physical pinout map. Never imply that component positions are to scale.
+- Do not call this tool for firmware generation or for a hardware family outside its declared input contract.`,
   audio: {
     input: {
       turn_detection: { type: "semantic_vad" },
@@ -60,6 +73,61 @@ Before a tool call, do not claim that you can see anything. After receiving an i
           },
         },
         required: ["reason"],
+        additionalProperties: false,
+      },
+    },
+    {
+      type: "function",
+      name: "lookup_hardware_guidance",
+      description:
+        "Return a source-backed clarification or a deterministic DiagramSpec when the user asks to see how to wire an external green LED to an original ESP-WROOM-32-based development board. Use only facts explicitly established in the active session.",
+      parameters: {
+        type: "object",
+        properties: {
+          goal: {
+            type: "string",
+            enum: ["blink_external_led"],
+            description: "The only supported prototype wiring goal.",
+          },
+          moduleMarking: {
+            type: "string",
+            enum: ["ESP-WROOM-32", "unknown"],
+            description: "Use ESP-WROOM-32 only if that exact marking was explicitly established.",
+          },
+          boardHeaderLabel: {
+            type: "string",
+            enum: ["23_or_io23", "not_visible", "not_checked"],
+            description:
+              "Use 23_or_io23 only after the user explicitly confirms a physical header labeled 23 or IO23; otherwise use not_visible or not_checked.",
+          },
+          hasBreadboard: {
+            type: "boolean",
+            description: "Whether an 830-point breadboard was explicitly established as available.",
+          },
+          hasMaleToMaleJumpers: {
+            type: "boolean",
+            description: "Whether male-to-male jumper wires were explicitly established as available.",
+          },
+          ledColor: {
+            type: "string",
+            enum: ["green", "other", "unknown"],
+            description: "The explicitly established external LED color.",
+          },
+          resistorValue: {
+            type: "string",
+            enum: ["220_ohm", "other", "unknown"],
+            description: "Whether a 220 ohm resistor was explicitly established; use unknown when it was not.",
+          },
+        },
+        required: [
+          "goal",
+          "moduleMarking",
+          "boardHeaderLabel",
+          "hasBreadboard",
+          "hasMaleToMaleJumpers",
+          "ledColor",
+          "resistorValue",
+        ],
         additionalProperties: false,
       },
     },

@@ -49,6 +49,28 @@ button { font: inherit; }
 .capture-cue span { width: 44px; height: 44px; border: 2px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.hardware-diagram { position: absolute; z-index: 3; inset: 24px 24px auto; max-height: calc(100% - 48px); padding: 20px; overflow: auto; color: var(--ink); background: #fbfbf8; border: 1px solid #888a82; box-shadow: 8px 8px 0 rgb(0 0 0 / 16%); }
+.diagram-preview-shell { position: relative; min-height: 100dvh; background: #20211e; }
+.diagram-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.diagram-header h2 { margin: 0; font-size: clamp(22px, 2.4vw, 34px); line-height: 1; letter-spacing: -.045em; }
+.diagram-close { width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid var(--ink); color: var(--ink); background: transparent; font-size: 24px; cursor: pointer; }
+.diagram-canvas { display: block; width: 100%; height: auto; max-height: min(52dvh, 430px); margin: 12px 0 4px; color: var(--ink); }
+.diagram-component { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: url(#diagram-pencil); }
+.diagram-component text { fill: currentColor; stroke: none; font-size: 15px; font-weight: 700; filter: none; }
+.diagram-component .diagram-caption { fill: var(--muted); font-size: 12px; font-weight: 400; }
+.diagram-breadboard { color: #a7a8a1; }
+.diagram-wire { fill: none; stroke: var(--line); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .2; transition: opacity 160ms ease, stroke 160ms ease; }
+.diagram-wire-visible { stroke: #73756d; opacity: .65; }
+.diagram-wire-active { stroke: #3c6f2a; opacity: 1; }
+.diagram-step { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; min-height: 56px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.diagram-step span { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+.diagram-step p { margin: 0; font-size: 15px; line-height: 1.45; }
+.diagram-controls { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; }
+.diagram-controls button { min-height: 40px; padding: 0 14px; border: 1px solid var(--ink); color: var(--ink); background: transparent; font-weight: 700; cursor: pointer; }
+.diagram-controls button:last-child { background: var(--accent); }
+.diagram-controls button:disabled { cursor: not-allowed; opacity: .3; }
+.diagram-error { margin: 22px 0; color: var(--danger); }
+
 .side-panel { display: flex; flex-direction: column; min-width: 0; padding: 28px; background: var(--panel); border-left: 1px solid #34352f; }
 .side-panel header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .wordmark { font-weight: 800; letter-spacing: -.04em; }
@@ -86,8 +108,11 @@ button { font: inherit; }
   .app-shell { grid-template-columns: 1fr; grid-template-rows: 58dvh 42dvh; overflow: auto; }
   .side-panel { border-left: 0; border-top: 1px solid #34352f; }
   .conversation-list { max-height: 160px; }
+  .hardware-diagram { inset: 12px 12px auto; max-height: calc(100% - 24px); padding: 14px; }
+  .diagram-step { grid-template-columns: 1fr; gap: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .onboarding-screen { transition: none; }
+  .diagram-wire { transition: none; }
 }

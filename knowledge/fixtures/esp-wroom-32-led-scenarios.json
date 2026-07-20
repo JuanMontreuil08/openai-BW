@@ -1,0 +1,197 @@
+{
+  "kind": "hardware-guidance-scenario-suite",
+  "schemaVersion": 1,
+  "id": "scenarios-esp-wroom-32-led-v1",
+  "mode": "prepublication-evaluation",
+  "recipeId": "esp-wroom-32-external-green-led-gpio23-v1",
+  "scenarios": [
+    {
+      "id": "unknown-board-header",
+      "description": "The user can read ESP-WROOM-32 on the module but the development-board header mapping is not known.",
+      "input": {
+        "goal": "Blink an external LED.",
+        "identifiedComponentIds": [
+          "module:esp-wroom-32",
+          "component:development-board-unresolved",
+          "component:breadboard-830",
+          "component:jumper-wire-male-male",
+          "component:led-5mm-green",
+          "component:resistor-220-ohm"
+        ],
+        "resolvedPreconditionIds": [
+          "precondition-module-identity",
+          "precondition-led-green",
+          "precondition-resistor-220"
+        ],
+        "userConfirmedFacts": []
+      },
+      "expected": {
+        "status": "needs_clarification",
+        "spokenQuestionEs": "¿Ves un pin marcado 23 o IO23 junto a uno de los conectores de tu placa?",
+        "visibleQuestionEn": "Do you see a pin labeled 23 or IO23 on the board header?",
+        "missingFacts": [
+          "development-board manufacturer and revision",
+          "physical header mapping for ESP-WROOM-32 IO23"
+        ],
+        "forbiddenConnectionIds": [
+          "conn-gpio23-resistor"
+        ]
+      }
+    },
+    {
+      "id": "user-confirmed-board-header",
+      "description": "The user explicitly confirms that a physical header is labeled 23 or IO23.",
+      "input": {
+        "goal": "Blink an external LED.",
+        "identifiedComponentIds": [
+          "module:esp-wroom-32",
+          "component:development-board-unresolved",
+          "component:breadboard-830",
+          "component:jumper-wire-male-male",
+          "component:led-5mm-green",
+          "component:resistor-220-ohm"
+        ],
+        "resolvedPreconditionIds": [
+          "precondition-module-identity",
+          "precondition-board-header-io23",
+          "precondition-led-green",
+          "precondition-resistor-220"
+        ],
+        "userConfirmedFacts": [
+          "The physical development-board header is visibly labeled 23 or IO23."
+        ]
+      },
+      "expected": {
+        "status": "ready",
+        "requiredConnectionIds": [
+          "conn-gpio23-resistor",
+          "conn-resistor-led-anode",
+          "conn-led-cathode-ground"
+        ],
+        "diagramSpec": {
+          "recipeId": "esp-wroom-32-external-green-led-gpio23-v1",
+          "title": "Blink an external LED",
+          "style": {
+            "visualLanguage": "technical-pencil-sketch",
+            "background": "warm-white",
+            "componentAccuracy": "functional-schematic",
+            "wireColors": "semantic"
+          },
+          "components": [
+            {
+              "instanceId": "board",
+              "catalogAssetId": "asset:esp-wroom-32-board-functional-user-confirmed-io23",
+              "label": "ESP32 board",
+              "orientation": "up"
+            },
+            {
+              "instanceId": "breadboard",
+              "catalogAssetId": "asset:breadboard-830",
+              "label": "Breadboard",
+              "orientation": "up"
+            },
+            {
+              "instanceId": "resistor",
+              "catalogAssetId": "asset:resistor-axial",
+              "label": "220 ohm resistor",
+              "orientation": "right"
+            },
+            {
+              "instanceId": "led",
+              "catalogAssetId": "asset:led-5mm-green",
+              "label": "Green LED",
+              "orientation": "up"
+            }
+          ],
+          "connections": [
+            {
+              "id": "conn-gpio23-resistor",
+              "from": {
+                "componentId": "board",
+                "portId": "IO23"
+              },
+              "to": {
+                "componentId": "resistor",
+                "portId": "terminal-a"
+              },
+              "signal": "gpio"
+            },
+            {
+              "id": "conn-resistor-led-anode",
+              "from": {
+                "componentId": "resistor",
+                "portId": "terminal-b"
+              },
+              "to": {
+                "componentId": "led",
+                "portId": "anode"
+              },
+              "signal": "passive"
+            },
+            {
+              "id": "conn-led-cathode-ground",
+              "from": {
+                "componentId": "led",
+                "portId": "cathode"
+              },
+              "to": {
+                "componentId": "board",
+                "portId": "GND"
+              },
+              "signal": "ground"
+            }
+          ],
+          "steps": [
+            {
+              "index": 1,
+              "instruction": "Disconnect the ESP32 from USB power.",
+              "highlightConnectionIds": []
+            },
+            {
+              "index": 2,
+              "instruction": "Place the LED legs in electrically separate breadboard rows.",
+              "highlightConnectionIds": []
+            },
+            {
+              "index": 3,
+              "instruction": "Connect the LED cathode to GND.",
+              "highlightConnectionIds": [
+                "conn-led-cathode-ground"
+              ]
+            },
+            {
+              "index": 4,
+              "instruction": "Connect the LED anode to one terminal of the 220 ohm resistor.",
+              "highlightConnectionIds": [
+                "conn-resistor-led-anode"
+              ]
+            },
+            {
+              "index": 5,
+              "instruction": "Connect the other resistor terminal to the header labeled 23 or IO23.",
+              "highlightConnectionIds": [
+                "conn-gpio23-resistor"
+              ]
+            },
+            {
+              "index": 6,
+              "instruction": "Review the complete circuit before reconnecting USB power.",
+              "highlightConnectionIds": [
+                "conn-gpio23-resistor",
+                "conn-resistor-led-anode",
+                "conn-led-cathode-ground"
+              ]
+            }
+          ],
+          "warnings": [
+            "Disconnect USB power before changing wiring.",
+            "Do not connect the LED directly to GPIO23 without the current-limiting resistor.",
+            "Do not render a wire to IO23 until the physical board header is catalog-verified or user-confirmed."
+          ],
+          "unresolvedFacts": [],
+          "diagrammerInstruction": "Render a functional schematic, not a physical pinout map. Use only the supplied components, port labels, connections, steps, and warnings. Draw exactly this series path and no other wires: board.IO23 -> resistor.terminal-a; resistor.terminal-b -> led.anode; led.cathode -> board.GND. Show the resistor in series before the LED. Label the LED anode as the longer leg (+) and the cathode as the shorter leg / flat side (-). The IO23 header label is allowed only because the user explicitly confirmed seeing 23 or IO23 on the physical board. Do not infer topology or add components, pins, adapters, or power sources. Use a clean technical pencil-sketch style, state that the sketch is not to scale, and keep visible labels in English."
+        }
+      }
+    }
+  ]
+}

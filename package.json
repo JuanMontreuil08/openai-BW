@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "validate:knowledge": "node scripts/validate-hardware-knowledge.mjs",
+    "test:hardware-guidance": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/test-hardware-guidance.mjs"
   },
   "dependencies": {
     "next": "latest",

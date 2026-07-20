@@ -1,0 +1,134 @@
+{
+  "kind": "hardware-evidence-bundle",
+  "schemaVersion": 1,
+  "id": "evidence-esp-wroom-32-external-led-v1",
+  "query": {
+    "language": "en",
+    "text": "Original ESP32 and ESP-WROOM-32 only (exclude ESP32-C3, C5, C6, H2, H4, S2, S3, S31): official evidence that GPIO23 supports digital output, Arduino-ESP32 pinMode OUTPUT and digitalWrite HIGH LOW behavior, and official beginner guidance for an external LED in series with a current-limiting resistor to GND. Distinguish ESP-WROOM-32 module facts from development-board header pinout facts."
+  },
+  "claims": [
+    {
+      "id": "claim-wroom-io23-io",
+      "subjectId": "module:esp-wroom-32",
+      "predicate": "module_pin_capability",
+      "value": "Module pin 37 is IO23, function GPIO23, type I/O.",
+      "status": "verified",
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "url": "https://documentation.espressif.com/esp32-wroom-32_datasheet_en.html",
+          "title": "ESP32-WROOM-32 Datasheet Version 3.6",
+          "product": "ESP32-WROOM-32",
+          "documentVersion": "3.6"
+        }
+      ]
+    },
+    {
+      "id": "claim-esp32-gpio23-iot",
+      "subjectId": "chip-family:esp32",
+      "predicate": "gpio_capability",
+      "value": "GPIO23 is classified as I/O/T in the original ESP32 IO_MUX table.",
+      "status": "verified",
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "url": "https://documentation.espressif.com/esp32_datasheet_en.html",
+          "title": "ESP32 Series Datasheet Version 5.2",
+          "product": "ESP32",
+          "documentVersion": "5.2"
+        }
+      ]
+    },
+    {
+      "id": "claim-arduino-output-mode",
+      "subjectId": "framework:arduino-esp32",
+      "predicate": "output_configuration",
+      "value": "pinMode with OUTPUT configures the selected GPIO as an output.",
+      "status": "verified",
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/blink.html",
+          "title": "Arduino-ESP32 Blink Interactive Tutorial",
+          "product": "Arduino-ESP32",
+          "documentVersion": "latest"
+        }
+      ]
+    },
+    {
+      "id": "claim-arduino-digitalwrite",
+      "subjectId": "framework:arduino-esp32",
+      "predicate": "digital_output_control",
+      "value": "digitalWrite with HIGH turns an active-high LED on and LOW turns it off.",
+      "status": "verified",
+      "conditions": [
+        "The LED circuit is active-high."
+      ],
+      "sourceRefs": [
+        {
+          "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/blink.html",
+          "title": "Arduino-ESP32 Blink Interactive Tutorial",
+          "product": "Arduino-ESP32",
+          "documentVersion": "latest"
+        }
+      ]
+    },
+    {
+      "id": "claim-led-series-topology",
+      "subjectId": "recipe-pattern:external-led-active-high",
+      "predicate": "connection_topology",
+      "value": "ESP32 GPIO -> resistor -> LED anode -> LED cathode -> GND.",
+      "status": "verified",
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "url": "https://developer.espressif.com/workshops/tinygo/assignment-2/",
+          "title": "TinyGo Embedded Workshop - Assignment 2: Blinky",
+          "product": "ESP32",
+          "documentVersion": null
+        }
+      ]
+    },
+    {
+      "id": "claim-led-polarity",
+      "subjectId": "component:led-5mm",
+      "predicate": "physical_polarity",
+      "value": "The longer leg is the anode; the shorter leg and flat casing side identify the cathode.",
+      "status": "verified",
+      "conditions": [],
+      "sourceRefs": [
+        {
+          "url": "https://developer.espressif.com/workshops/tinygo/assignment-2/",
+          "title": "TinyGo Embedded Workshop - Assignment 2: Blinky",
+          "product": "ESP32",
+          "documentVersion": null
+        }
+      ]
+    },
+    {
+      "id": "claim-green-led-220-range",
+      "subjectId": "component:led-5mm-green",
+      "predicate": "current_limiting_resistor_range",
+      "value": "220 ohms is within the documented 220-680 ohm range for a green LED on ESP32 3.3 V.",
+      "status": "verified_with_conditions",
+      "conditions": [
+        "The LED is green.",
+        "The LED is driven from an ESP32 3.3 V GPIO.",
+        "The LED matches the forward-voltage assumptions in the cited guidance."
+      ],
+      "sourceRefs": [
+        {
+          "url": "https://developer.espressif.com/workshops/tinygo/assignment-2/",
+          "title": "TinyGo Embedded Workshop - Assignment 2: Blinky",
+          "product": "ESP32",
+          "documentVersion": null
+        }
+      ]
+    }
+  ],
+  "unsupportedQuestions": [
+    "Which manufacturer and revision produced the user's development board?",
+    "Does the development board route ESP-WROOM-32 IO23 to a physical header labeled 23 or IO23?",
+    "What are the exact electrical specifications of the user's individual LED?"
+  ]
+}

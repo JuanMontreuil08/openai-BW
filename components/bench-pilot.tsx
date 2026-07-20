@@ -1,6 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { HardwareDiagram } from "@/components/hardware-diagram";
+import {
+  isHardwareGuidanceToolInput,
+  type DiagramSpec,
+  type LookupHardwareGuidanceOutput,
+} from "@/lib/hardware-guidance";
 import type { FunctionCall, RealtimeEvent, TranscriptEntry, TutorStatus } from "@/lib/realtime-types";
 
 const STATUS_COPY: Record<TutorStatus, string> = {
@@ -33,6 +39,7 @@ export function BenchPilot() {
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
+  const [diagramSpec, setDiagramSpec] = useState<DiagramSpec | null>(null);
 
   const sendEvent = useCallback((event: object) => {
     const channel = dataChannelRef.current;
@@ -117,6 +124,52 @@ export function BenchPilot() {
     [captureImage, sendEvent],
   );
 
+  const handleHardwareGuidance = useCallback(
+    async (call: FunctionCall) => {
+      try {
+        const input: unknown = JSON.parse(call.arguments);
+        if (!isHardwareGuidanceToolInput(input)) {
+          throw new Error("The hardware guidance request was incomplete.");
+        }
+
+        const response = await fetch("/api/hardware-guidance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        const result = (await response.json()) as LookupHardwareGuidanceOutput | { error?: string };
+        if (!response.ok) {
+          throw new Error("error" in result && result.error ? result.error : "Hardware guidance lookup failed.");
+        }
+
+        const guidance = result as LookupHardwareGuidanceOutput;
+        setDiagramSpec(guidance.status === "ready" ? guidance.diagramSpec : null);
+
+        sendEvent({
+          type: "conversation.item.create",
+          item: {
+            type: "function_call_output",
+            call_id: call.call_id,
+            output: JSON.stringify(guidance),
+          },
+        });
+        sendEvent({ type: "response.create" });
+      } catch (guidanceError) {
+        const message = guidanceError instanceof Error ? guidanceError.message : "Hardware guidance lookup failed.";
+        sendEvent({
+          type: "conversation.item.create",
+          item: {
+            type: "function_call_output",
+            call_id: call.call_id,
+            output: JSON.stringify({ status: "unsupported", explanation: message, missingKnowledge: [] }),
+          },
+        });
+        sendEvent({ type: "response.create" });
+      }
+    },
+    [sendEvent],
+  );
+
   const handleRealtimeEvent = useCallback(
     (event: RealtimeEvent) => {
       if (event.type === "input_audio_buffer.speech_started") setStatus("listening");
@@ -136,7 +189,9 @@ export function BenchPilot() {
           (item): item is FunctionCall => item.type === "function_call" && "name" in item && "call_id" in item,
         );
         const captureCall = calls?.find((item) => item.name === "capture_frame");
+        const hardwareGuidanceCall = calls?.find((item) => item.name === "lookup_hardware_guidance");
         if (captureCall) void handleCapture(captureCall);
+        else if (hardwareGuidanceCall) void handleHardwareGuidance(hardwareGuidanceCall);
         else if (!operationRef.current) setStatus("listening");
       }
       if (event.type === "error") {
@@ -144,7 +199,7 @@ export function BenchPilot() {
         setStatus("error");
       }
     },
-    [appendTranscript, handleCapture],
+    [appendTranscript, handleCapture, handleHardwareGuidance],
   );
 
   const endSession = useCallback(() => {
@@ -158,6 +213,7 @@ export function BenchPilot() {
     if (videoRef.current) videoRef.current.srcObject = null;
     if (audioRef.current) audioRef.current.srcObject = null;
     setTranscript([]);
+    setDiagramSpec(null);
     setStatus("ended");
   }, []);
 
@@ -301,6 +357,7 @@ export function BenchPilot() {
         </div>
         <div className={`capture-flash ${flash ? "visible" : ""}`} />
         {status === "getting-ready" && <div className="capture-cue" aria-live="polite"><span />Getting ready to look</div>}
+        {diagramSpec && <HardwareDiagram spec={diagramSpec} onClose={() => setDiagramSpec(null)} />}
         <p className="privacy-note">AI looks only when you ask</p>
       </section>
 
