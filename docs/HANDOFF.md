@@ -1,6 +1,6 @@
 # BenchPilot handoff
 
-Last updated: 2026-07-19
+Last updated: 2026-07-24
 Branch: `main`  
 Latest known commit: `dd13456 docs: add durable project handoff`
 
@@ -22,6 +22,14 @@ The current flow is:
 Task brief onboarding -> camera and voice session -> voice-authorized frame capture -> spoken visual guidance
                                                    -> source-backed hardware lookup -> interactive wiring sketch
 ```
+
+A standalone, beginner-oriented PlatformIO firmware example now exists at
+`examples/esp32-led-blink`. This was added after explicit product-owner approval
+to test a physical external LED. It is isolated from the Next.js application,
+uses the generic PlatformIO `esp32dev` board environment, and defaults to GPIO23
+to match the repository's reviewed external-LED topology. The accompanying
+README explains how to switch to the lesson screenshot's GPIO2 when the physical
+wiring requires it and notes GPIO2's boot-strapping role.
 
 Implemented behavior:
 
@@ -46,6 +54,8 @@ Implemented behavior:
   functional sketch that is not to scale.
 - `/diagram-preview` provides the confirmed LED render only in development.
 - No database, authentication, analytics, or persistent session storage exists.
+- A standalone PlatformIO example can blink a physical external LED on GPIO23;
+  it does not integrate the ESP32 with the BenchPilot web application.
 - GitHub remote `origin` is configured and `main` tracks `origin/main`.
 
 ## Product decisions
@@ -77,6 +87,12 @@ Implemented behavior:
   state contains exactly three highlighted wires, and no console errors appear.
 - `npm run typecheck`: passing after connecting the diagram tool and renderer.
 - `npm run build`: passing after connecting the diagram tool and renderer.
+- `examples/esp32-led-blink`: `platformio run` passes for `esp32dev` with
+  PlatformIO Core 6.1.19 and Espressif 32 platform 7.0.1.
+- The GPIO23 external-LED example was uploaded to the physical ESP32 and
+  verified through the Serial Monitor. Replacing a jumper wire and LED, then
+  rechecking the breadboard connections, resolved the physical circuit issue
+  and the LED blinked successfully.
 
 ## Known issues and limitations
 
@@ -93,6 +109,9 @@ Implemented behavior:
    and reviewed renderer templates.
 8. The repository has a GitHub remote and `main` tracks `origin/main`; new local
    documentation changes still need an explicit commit and push when approved.
+9. The PlatformIO example assumes a classic ESP32 development board compatible
+   with PlatformIO board ID `esp32dev`. Confirm the exact board model before
+   changing this board ID or treating the functional wiring guide as a pinout.
 
 ## Next steps
 
